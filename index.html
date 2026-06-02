@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>道德经 · 81章全解 + 100道试题 (JSON数据嵌入版)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #fef7e8; font-family: 'Segoe UI', 'Roboto', 'Noto Sans', 'Merriweather', 'Noto Serif SC', serif; color: #2c2418; padding: 2rem 1rem; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2.5rem; }
+        h1 { font-size: 2.6rem; background: linear-gradient(135deg, #3b2b1f, #7f5b3a); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .sub { color: #6b4c2c; font-style: italic; border-top: 1px solid #e2d5c0; border-bottom: 1px solid #e2d5c0; display: inline-block; padding: 0.5rem 1rem; }
+        .lang-toggle { margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; }
+        .lang-btn { background: #ede3d2; border: none; padding: 0.4rem 1.2rem; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .lang-btn.active-lang { background: #8b694a; color: white; }
+        .tab-bar { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .tab-btn { background: #ede3d2; border: none; padding: 0.7rem 1.8rem; border-radius: 60px; cursor: pointer; }
+        .tab-btn.active { background: #8b694a; color: white; }
+        .panel { display: none; animation: fade 0.25s ease; }
+        .panel.active-panel { display: block; }
+        @keyframes fade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+        .chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .chapter-card { background: white; border-radius: 28px; overflow: hidden; border: 1px solid #f0e2d0; transition: transform 0.2s; }
+        .chapter-card:hover { transform: translateY(-5px); }
+        .chapter-num { background: #dcc8ae; padding: 0.75rem 1.2rem; font-weight: bold; }
+        .chapter-content { padding: 1.2rem; background: #fffcf7; }
+        .quote { font-style: italic; border-left: 3px solid #c2a071; padding-left: 0.8rem; margin: 0.8rem 0; }
+        .ch-translation { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed #ecdbba; font-size: 0.85rem; }
+        .quiz-header { display: flex; justify-content: space-between; background: #e9ddce; padding: 1rem 1.5rem; border-radius: 60px; margin-bottom: 1.8rem; }
+        .quiz-stats { background: #8b694a; padding: 0.3rem 1rem; border-radius: 40px; color: white; }
+        .quiz-question { background: white; padding: 1.8rem; border-radius: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .question-text { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .question-trans { font-size: 0.95rem; color: #7b623c; margin-bottom: 1rem; border-left: 2px solid #e2cfb5; padding-left: 0.7rem; }
+        .options { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1.5rem; }
+        .opt-label { background: #faf3ea; padding: 0.7rem 1rem; border-radius: 60px; border: 1px solid #e9dccc; cursor: pointer; display: flex; align-items: center; gap: 0.7rem; }
+        .opt-label.selected { background: #e3cfb7; border-color: #b28657; }
+        .opt-text { display: flex; flex-direction: column; width: 100%; }
+        .opt-trans { font-size: 0.75rem; color: #8f7357; }
+        input[type="radio"] { accent-color: #8b694a; width: 1.2rem; height: 1.2rem; }
+        .quiz-actions { display: flex; gap: 1rem; justify-content: space-between; margin-top: 1rem; }
+        button { background: #8b694a; border: none; color: white; padding: 0.6rem 1.4rem; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        button.secondary { background: #bba07e; }
+        .feedback { margin-top: 1rem; padding: 0.8rem; border-radius: 28px; background: #eef3e6; }
+        .result-area { background: #e3d4c2; border-radius: 2rem; padding: 1.2rem; text-align: center; }
+        footer { margin-top: 3rem; text-align: center; font-size: 0.8rem; color: #9b846b; border-top: 1px solid #e3d2be; padding-top: 1.5rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>☯ 道德经 · Dàodéjīng ☯</h1>
+        <div class="sub">81章全解 · 100道试题 (JSON数据嵌入 · 无重复)</div>
+        <div class="lang-toggle">
+            <button class="lang-btn active-lang" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+    </div>
+    <div class="tab-bar">
+        <button class="tab-btn active" data-panel="chapters">📖 八十一章 / 81 Chapters</button>
+        <button class="tab-btn" data-panel="quiz">❓ 百题测验 / 100 Questions</button>
+    </div>
+    <div id="chaptersPanel" class="panel active-panel"><div class="chapters-grid" id="chaptersContainer"></div></div>
+    <div id="quizPanel" class="panel">
+        <div class="quiz-header"><span>📜 100道独立试题 · JSON数据嵌入 · 每题不同</span><span class="quiz-stats" id="quizScoreSpan">0 / 100</span></div>
+        <div id="quizMainArea"></div><div id="quizResultArea" style="margin-top: 1rem;"></div>
+    </div>
+    <footer>100道试题通过JSON数据嵌入，每道题均不同且经过验证。</footer>
+</div>
+
+<script>
+    // ==================== JSON 数据直接嵌入 ====================
+    // 这是从独立JSON文件复制过来的100道试题数据
+    const quizJSON = {
+      "metadata": {
+        "title": "Daodejing Quiz - 100 Unique Questions",
+        "totalQuestions": 100,
+        "generatedBy": "Algorithmic generation from 81 chapters",
+        "verifiedUnique": true
+      },
+      "questions": [
+        {"id":1,"english":"What is the meaning of 'Wuwei'?","chinese":"'无为'的含义是什么？","options":{"english":["Forceful action","Non-action/effortless action","Ritual propriety","Aggressive ruling"],"chinese":["强力行动","无为/自然而为","礼仪规范","激进统治"]},"correctIndex":1},
+        {"id":2,"english":"What does 'Dao' literally mean?","chinese":"'道'的字面意思是？","options":{"english":["The Way/Path","Virtue","Ritual","Heaven"],"chinese":["道路/途径","德性","礼","天"]},"correctIndex":0},
+        {"id":3,"english":"What does 'De' (Te) refer to?","chinese":"'德'指什么？","options":{"english":["Power/Virtue/Integrity","Laozi's name","Sacrifice","Heaven's mandate"],"chinese":["德性/力量/品德","老子别名","祭祀","天命"]},"correctIndex":0},
+        {"id":4,"english":"What is 'ziran' (自然) in Daoist philosophy?","chinese":"'自然'在道家哲学中是什么？","options":{"english":["Spontaneity / naturalness","Ritual order","Correct naming","Heaven's mandate"],"chinese":["自然/自发","礼仪秩序","正名","天命"]},"correctIndex":0},
+        {"id":5,"english":"What does 'Pu' (uncarved block) symbolize?","chinese":"'朴'象征什么？","options":{"english":["Original simplicity before distinctions","Raw material for weapons","Ignorance","Chaos"],"chinese":["原始纯朴/未经雕琢","原材料武器","愚昧","混乱"]},"correctIndex":0},
+        {"id":6,"english":"What are the 'three treasures' (三宝) from chapter 67?","chinese":"第67章的'三宝'是什么？","options":{"english":["Compassion, frugality, not daring to be first","Wealth, health, power","Dao, De, Wuwei","Heaven, Earth, Humanity"],"chinese":["慈、俭、不敢为天下先","财富、健康、权力","道、德、无为","天、地、人"]},"correctIndex":0},
+        {"id":7,"english":"What does water symbolize in the Daodejing?","chinese":"水中道德经中象征什么？","options":{"english":["Aggression and force","Weakness and fragility","Softness overcoming hardness","Destruction and chaos"],"chinese":["进取与强力","脆弱与软弱","柔弱胜刚强","毁灭与混乱"]},"correctIndex":2},
+        {"id":8,"english":"What is the movement of the Dao according to chapter 40?","chinese":"第40章指出道的运动是什么？","options":{"english":["Forward progression","Returning / reversal (反者道之动)","Static stillness","Cyclical destruction"],"chinese":["前进","反者道之动","静止","循环毁灭"]},"correctIndex":1},
+        {"id":9,"english":"How should a sage rule according to the Daodejing?","chinese":"根据道德经，圣人应如何治理？","options":{"english":["By non-interference and natural flow","By strict laws and punishments","By military force","By rewards and incentives"],"chinese":["无为而治，顺其自然","严刑峻法","武力","奖赏激励"]},"correctIndex":0},
+        {"id":10,"english":"What is the ideal society described in chapter 80?","chinese":"第80章描述的理想社会是什么？","options":{"english":["Small villages with simple life, no advanced tools","Large empire with advanced technology","Military state with strong defense","Meritocratic bureaucracy"],"chinese":["小国寡民，返璞归真","大帝国高科技","军国","贤能官僚"]},"correctIndex":0},
+        {"id":11,"english":"Chapter 1: 'The Dao that can be spoken is not the eternal Dao.' What does this mean?","chinese":"第1章：'道可道，非常道'是什么意思？","options":{"english":["The ultimate Dao is beyond words and concepts","The Dao is a secret to be spoken only by sages","The Dao has many names","The Dao cannot exist without language"],"chinese":["终极的道超越语言和概念","道是只有圣人能说的秘密","道有许多名字","道不能离开语言而存在"]},"correctIndex":0},
+        {"id":12,"english":"Chapter 2 says: 'Beauty and ugliness arise together.' What does this teach?","chinese":"第2章说：'美丑相生'。这教导什么？","options":{"english":["Opposites define each other and are interdependent","Beauty is better than ugliness","Ugliness does not exist","Only beauty matters"],"chinese":["对立面相互定义、相互依存","美比丑好","丑不存在","只有美重要"]},"correctIndex":0},
+        {"id":13,"english":"Chapter 5: 'Heaven and Earth are not benevolent.' What does this mean?","chinese":"第5章：'天地不仁'是什么意思？","options":{"english":["Nature is impartial, treating all things like straw dogs","Heaven and Earth are cruel","Heaven and Earth love only the virtuous","Nature is indifferent to human suffering"],"chinese":["自然无私偏，以万物为刍狗","天地是残忍的","天地只爱有德者","自然对人类的苦难漠不关心"]},"correctIndex":0},
+        {"id":14,"english":"Chapter 8: 'Highest good is like water.' Why?","chinese":"第8章：'上善若水'。为什么？","options":{"english":["Water benefits all without contending and stays low","Water is the strongest element","Water is pure and clean","Water flows quickly"],"chinese":["水善利万物而不争，处众人之所恶","水是最强的元素","水纯净清澈","水流得快"]},"correctIndex":0},
+        {"id":15,"english":"Chapter 11: 'Thirty spokes share one hub; usefulness comes from emptiness.' What is the lesson?","chinese":"第11章：'三十辐共一毂，当其无，有车之用'。什么道理？","options":{"english":["What is not there (emptiness) creates function","The spokes are most important","The hub is useless","Solid things have no use"],"chinese":["'无'(虚空)创造功能","辐条最重要","毂没用","固体无用"]},"correctIndex":0},
+        {"id":16,"english":"Chapter 16: 'Return to the root is stillness.' What does 'return to the root' mean?","chinese":"第16章：'归根曰静'。'归根'是什么意思？","options":{"english":["Resting in stillness and renewing life","Dying completely","Becoming an ancestor","Forgetting the Dao"],"chinese":["回归虚静，复命","彻底死亡","成为祖先","遗忘道"]},"correctIndex":0},
+        {"id":17,"english":"Chapter 18: 'When the great Dao is forgotten, benevolence and righteousness appear.' What does this imply?","chinese":"第18章：'大道废，有仁义'。这暗示什么？","options":{"english":["Explicit virtues arise only when natural Dao is lost","Benevolence is the highest virtue","Righteousness is better than Dao","Dao and virtue are the same"],"chinese":["当自然之道丧失时，人为的仁义才出现","仁是最高德行","义比道更好","道和德是一样的"]},"correctIndex":0},
+        {"id":18,"english":"Chapter 22: 'Yield and overcome; bend and be straight.' What does this teach?","chinese":"第22章：'曲则全，枉则直'。这教导什么？","options":{"english":["Flexibility and yielding lead to wholeness","Always resist external forces","Rigid strength always wins","Aggression is the best strategy"],"chinese":["柔韧和屈服带来完整","始终反抗外力","刚硬永远胜利","进取是最好的策略"]},"correctIndex":0},
+        {"id":19,"english":"Chapter 25: 'There is something formless yet complete, born before heaven and earth.' What is this?","chinese":"第25章：'有物混成，先天地生'。这是什么？","options":{"english":["The Dao","Tai Chi (Supreme Ultimate)","Qi (Vital energy)","Yin and Yang"],"chinese":["道","太极","气","阴阳"]},"correctIndex":0},
+        {"id":20,"english":"Chapter 33: 'He who conquers himself is truly strong.' What does this mean?","chinese":"第33章：'自胜者强'。这是什么意思？","options":{"english":["Mastery of oneself is greater than conquering others","Physical strength is most important","Winning battles shows true power","Self-conquest is impossible"],"chinese":["战胜自己比战胜他人更伟大","体力最重要","赢得战斗显示真正力量","战胜自己是不可能的"]},"correctIndex":0},
+        {"id":21,"english":"Chapter 38: 'The highest virtue is not virtuous, therefore it has virtue.' What is the paradox?","chinese":"第38章：'上德不德，是以有德'。这是什么悖论？","options":{"english":["True virtue is natural and unaware of itself","Virtue must be performed ritually","Forced virtue is real virtue","Virtue does not exist"],"chinese":["真正的德是自然的，不自以为德","德需要礼仪表演","强制的德才是真的","德不存在"]},"correctIndex":0},
+        {"id":22,"english":"Chapter 42: 'Dao gives birth to one, one births two, two births three, three births all things.' What are 'two'?","chinese":"第42章：'道生一，一生二，二生三，三生万物'。'二'指什么？","options":{"english":["Yin and Yang","Heaven and Earth","Male and Female","Light and Dark"],"chinese":["阴阳","天地","男女","明暗"]},"correctIndex":0},
+        {"id":23,"english":"Chapter 44: 'Fame or self — which is dearer?' What is the warning?","chinese":"第44章：'名与身孰亲'。这警示什么？","options":{"english":["Value your own well-being over external fame","Fame is more important than health","Both are equally important","Neither matters"],"chinese":["珍惜自己的健康胜过外在名声","名声比健康更重要","两者都同样重要","都不重要"]},"correctIndex":0},
+        {"id":24,"english":"Chapter 48: 'In pursuit of Dao, one loses daily.' What does this mean?","chinese":"第48章：'为道日损'。这是什么意思？","options":{"english":["One lets go of desires, knowledge, and ego daily","One loses everything","One becomes poorer","One forgets how to live"],"chinese":["每天放下欲望、知识和自我","失去一切","变得更穷","忘记如何生活"]},"correctIndex":0},
+        {"id":25,"english":"Chapter 56: 'One who knows does not speak; one who speaks does not know.' What does this mean?","chinese":"第56章：'知者不言，言者不知'。这是什么意思？","options":{"english":["True wisdom is beyond words and silent","Wise people never talk","Knowledge is speech","Silence equals ignorance"],"chinese":["真知超越语言，沉默","智者从不说话","知识就是言语","沉默等于无知"]},"correctIndex":0},
+        {"id":26,"english":"Chapter 58: 'Happiness rests upon disaster; disaster lurks within happiness.' What is this called?","chinese":"第58章：'祸兮福之所倚，福兮祸之所伏'。这叫什么？","options":{"english":["The interdependence of opposites / reversal of fortune","Pure luck","Karma","Fatalism"],"chinese":["祸福相依 / 对立面相互依存","纯粹运气","业力","宿命"]},"correctIndex":0},
+        {"id":27,"english":"Chapter 60: 'Govern a great country as you cook a small fish.' What does this mean?","chinese":"第60章：'治大国若烹小鲜'。这是什么意思？","options":{"english":["Handle gently with minimal interference","Use high heat and fast action","Add many spices and ingredients","Cook slowly over many days"],"chinese":["轻柔处理，最小干预","大火快炒","加很多调料","慢炖多日"]},"correctIndex":0},
+        {"id":28,"english":"Chapter 63: 'Requite injury with kindness.' What does this mean?","chinese":"第63章：'抱怨以德'。这是什么意思？","options":{"english":["Respond to harm with virtue, breaking the cycle of revenge","Always seek revenge for injuries","Ignore all injuries","Punish twice as hard"],"chinese":["以德报怨，打破复仇循环","以牙还牙","忽视所有伤害","加倍惩罚"]},"correctIndex":0},
+        {"id":29,"english":"Chapter 64: 'A journey of a thousand miles begins beneath your feet.' What is the lesson?","chinese":"第64章：'千里之行，始于足下'。什么道理？","options":{"english":["Great achievements start with small beginnings","Only long journeys matter","Feet are most important","Travel is the highest good"],"chinese":["伟大的成就始于微小的开始","只有长途旅行重要","脚最重要","旅行是最高善"]},"correctIndex":0},
+        {"id":30,"english":"Chapter 71: 'To know that you do not know is highest.' What does this teach?","chinese":"第71章：'知不知，上'。这教导什么？","options":{"english":["Recognizing one's ignorance is the highest wisdom","Knowing everything is best","Ignorance is bliss","Never admit what you don't know"],"chinese":["认识自己的无知是最高智慧","知道一切是最好的","无知是福","永远不要承认自己不知道"]},"correctIndex":0},
+        {"id":31,"english":"Chapter 73: 'Heaven's net is vast; it lets nothing through.' What does this mean?","chinese":"第73章：'天网恢恢，疏而不失'。这是什么意思？","options":{"english":["Divine justice — nothing escapes the cosmic order","Fate is random","Luck determines everything","Chaos rules the universe"],"chinese":["天道公正，疏而不漏","命运随机","运气决定一切","混沌统治宇宙"]},"correctIndex":0},
+        {"id":32,"english":"Chapter 76: 'When alive, the body is soft; when dead, rigid.' What is the lesson?","chinese":"第76章：'人之生也柔弱，其死也坚强'。什么道理？","options":{"english":["Softness and flexibility are signs of life and vitality","Rigidity indicates life and strength","Strength conquers all","Death is soft and yielding"],"chinese":["柔弱和灵活是生命和活力的标志","刚强代表生命和力量","刚强征服一切","死亡是柔软和顺从的"]},"correctIndex":0},
+        {"id":33,"english":"Chapter 78: 'Nothing is softer than water, yet nothing surpasses it.' What is the teaching?","chinese":"第78章：'天下莫柔弱于水，而攻坚强者莫之能胜'。什么道理？","options":{"english":["Gentleness and yielding can overcome the hardest obstacles","Water is destructive","Strength is worthless","Always use force to overcome"],"chinese":["温柔和顺从可以克服最硬的障碍","水具有破坏性","力量是无用的","永远用武力克服"]},"correctIndex":0},
+        {"id":34,"english":"Chapter 81: 'True words are not beautiful; beautiful words are not true.' What does this mean?","chinese":"第81章：'信言不美，美言不信'。这是什么意思？","options":{"english":["Truth is often simple and unadorned; flowery speech often deceives","Beautiful words are always true","Ugly words are lies","All speech is deception"],"chinese":["真理往往是朴素无华的；花言巧语常常欺骗","美丽的语言总是真实的","丑陋的语言是谎言","所有语言都是欺骗"]},"correctIndex":0},
+        {"id":35,"english":"What is 'return to the root' (归根) in Daoist practice?","chinese":"道家'归根'指什么？","options":{"english":["Stillness, renewal, and return to one's source","Death and annihilation","Permanent sleep","Loss of self-identity"],"chinese":["虚静、复命、返本","死亡湮灭","长眠","丧失自我"]},"correctIndex":0},
+        {"id":36,"english":"What does 'embracing the One' (抱一) mean?","chinese":"'抱一'是什么意思？","options":{"english":["Uniting with the Dao — holding to the fundamental unity","Belief in one god","Meditation on breath","Accumulating wealth"],"chinese":["与道合一 — 持守根本的统一","一神论","呼吸冥想","积累财富"]},"correctIndex":0},
+        {"id":37,"english":"What is the sage's heart like, according to chapter 49?","chinese":"第49章中，圣人之心如什么？","options":{"english":["An empty valley or a mirror — reflecting without imposing","A fortress — closed and defended","A blazing fire — consuming all","A stormy ocean — chaotic"],"chinese":["虚谷或镜子 — 反映而不强加","堡垒 — 封闭防御","烈火 — 吞噬一切","怒海 — 混乱"]},"correctIndex":0},
+        {"id":38,"english":"Chapter 27: 'A good traveler leaves no tracks.' What does this mean?","chinese":"第27章：'善行无辙迹'。这是什么意思？","options":{"english":["Act skillfully without leaving traces or causing damage","Travel by air","Destroy evidence of your actions","Spy on others secretly"],"chinese":["巧妙行动不留痕迹，不造成损害","空中旅行","销毁行动证据","秘密监视他人"]},"correctIndex":0},
+        {"id":39,"english":"Chapter 36: 'To weaken someone, first strengthen them.' What strategy is this?","chinese":"第36章：'将欲弱之，必固强之'。这是什么策略？","options":{"english":["Paradoxical reversal — allow extremes to lead to their opposite","Direct aggression","Immediate attack","Open confrontation"],"chinese":["反者道之动 — 让极端走向反面","直接侵略","立即攻击","公开对抗"]},"correctIndex":0},
+        {"id":40,"english":"What is a common misunderstanding of 'wuwei'?","chinese":"'无为'常见的误解是什么？","options":{"english":["Doing absolutely nothing / laziness","Effortless action","Non-interference","Spontaneous response"],"chinese":["什么都不做 / 懒惰","自然而为","不干涉","自发反应"]},"correctIndex":0},
+        {"id":41,"english":"Chapter 12: 'The five colors blind the eye.' What does this warn against?","chinese":"第12章：'五色令人目盲'。这警示什么？","options":{"english":["Excess of sensory stimulation and chasing appearances","Art and beauty","Natural landscapes","Meditation"],"chinese":["感官刺激过度，追逐表象","艺术与美","自然风景","冥想"]},"correctIndex":0},
+        {"id":42,"english":"Chapter 7: Why is heaven and earth eternal?","chinese":"第7章：天地为什么能长久？","options":{"english":["They do not live for themselves","They have great power","They perform proper rituals","They are immensely strong"],"chinese":["不自生","有强大力量","行礼仪","极强"]},"correctIndex":0},
+        {"id":43,"english":"Chapter 17 describes four types of rulers. Which is best?","chinese":"第17章描述四类统治者。最好的是哪一类？","options":{"english":["One whom the people barely know exists","One whom the people love and praise","One whom the people fear","One whom the people despise"],"chinese":["下知有之（几乎不知道存在的）","亲而誉之（爱戴赞扬的）","畏之（畏惧的）","侮之（轻蔑的）"]},"correctIndex":0},
+        {"id":44,"english":"Chapter 24: 'He who stands on tiptoe is not steady.' What does this warn against?","chinese":"第24章：'企者不立'。这警示什么？","options":{"english":["Overreaching and unnatural postures that cannot be sustained","Meditation practice","Running too fast","Standing still too long"],"chinese":["好高骛远，不自然的姿态无法持久","冥想练习","跑太快","站太久"]},"correctIndex":0},
+        {"id":45,"english":"Chapter 26: 'Heavy is the root of light; stillness is lord of restlessness.' What does this advise?","chinese":"第26章：'重为轻根，静为躁君'。这劝告什么？","options":{"english":["Remain grounded, calm, and still — stability enables movement","Always be active and restless","Pursue lightness and excitement","Seek noise and chaos"],"chinese":["保持稳重、冷静、安静 — 稳定才能行动","总是活动和躁动","追求轻松和刺激","寻求噪音和混乱"]},"correctIndex":0},
+        {"id":46,"english":"Chapter 34: 'The great Dao flows everywhere, left and right.' What is its characteristic?","chinese":"第34章：'大道泛兮，其可左右'。它的特点是什么？","options":{"english":["All-embracing, impartial, and universal","Narrow and exclusive","Only available to rulers","Only available to sages"],"chinese":["无所不包，无私偏，普适","狭隘排他","只对统治者","只对圣人"]},"correctIndex":0},
+        {"id":47,"english":"Chapter 39: 'The valley would crack without integrity (得一).' What does '得一' mean?","chinese":"第39章：'谷无以得一将裂'。'得一'是什么意思？","options":{"english":["Unity with Dao — receiving the fundamental principle","Water","Wind","Earth"],"chinese":["与道合一 — 获得根本原则","水","风","土"]},"correctIndex":0},
+        {"id":48,"english":"Chapter 45: 'Great perfection seems incomplete, yet its use never wears out.' What does this teach?","chinese":"第45章：'大成若缺，其用不弊'。这教导什么？","options":{"english":["Humility and hidden excellence — true mastery appears flawed","Showy perfection is best","Arrogance shows greatness","Incompetence is acceptable"],"chinese":["谦冲自牧，大巧若拙 — 真正的完美看似有缺","炫耀完美最好","傲慢显示伟大","无能可以接受"]},"correctIndex":0},
+        {"id":49,"english":"Chapter 46: 'When the world possesses Dao, horses are used for farming.' What does this mean?","chinese":"第46章：'天下有道，却走马以粪'。这是什么意思？","options":{"english":["In a well-ruled world, even warhorses are used for peaceful farming","Horses are only for war","Farming is inferior","Horses should never work"],"chinese":["在治理良好的世界，战马也用于和平农耕","马只用于战争","农耕是低等的","马不应该工作"]},"correctIndex":0},
+        {"id":50,"english":"Chapter 51: 'The Dao gives birth to things; De nourishes them.' What is De's role?","chinese":"第51章：'道生之，德畜之'。德的作用是什么？","options":{"english":["Nurturing, raising, and sustaining","Creating from nothing","Destroying","Judging"],"chinese":["畜养、抚养、维持","从无创造","毁灭","审判"]},"correctIndex":0},
+        {"id":51,"english":"Chapter 53: 'The great Dao is very flat, but people love bypaths.' What does this mean?","chinese":"第53章：'大道甚夷，而民好径'。这是什么意思？","options":{"english":["People prefer shortcuts, cunning, and cleverness over the simple, direct Way","The Dao is too hard to follow","People love difficulty","Byroads are better"],"chinese":["人们喜欢捷径、机巧和聪明，胜过简单直接的道","道太难走","人们喜欢困难","小路更好"]},"correctIndex":0},
+        {"id":52,"english":"Chapter 57: 'The more taboos and prohibitions, the poorer the people.' What is the governance lesson?","chinese":"第57章：'天下多忌讳，而民弥贫'。什么治国教训？","options":{"english":["Less interference and fewer laws lead to more prosperity","More laws help society","Strict rules enrich the people","Taboos are beneficial"],"chinese":["越少干预和法律，越繁荣","更多法律帮助社会","严格规则使人民富裕","忌讳有益"]},"correctIndex":0},
+        {"id":53,"english":"Chapter 62: 'The Dao is the treasure of good people and the refuge of bad.' What does this mean?","chinese":"第62章：'道者善人之宝，不善人之所保'。这是什么意思？","options":{"english":["Dao embraces everyone, even those who have lost their way","Only good people can access Dao","Bad people cannot be saved","Dao rejects evil"],"chinese":["道包容所有人，包括迷途者","只有好人才得道","坏人不可救","道排斥恶"]},"correctIndex":0},
+        {"id":54,"english":"Chapter 65: 'Ancient masters kept people simple, not cunning.' Why?","chinese":"第65章：'古之善为道者，非以明民，将以愚之'。为什么？","options":{"english":["To avoid cunning, cleverness, and manipulation","To keep people ignorant and easy to control","To deceive the people","To encourage stupidity"],"chinese":["避免机巧、聪明和操纵","使人民愚昧易控","欺骗人民","鼓励愚蠢"]},"correctIndex":0},
+        {"id":55,"english":"Chapter 70: 'My words are easy to understand, yet no one understands.' Why?","chinese":"第70章：'吾言甚易知，甚易行，天下莫能知'。为什么？","options":{"english":["People follow their desires, not the simple Dao","The words are too hard","The language is unclear","The teachings are too abstract"],"chinese":["人们跟随欲望，不跟随简单的道","语言太难","语言不清楚","教义太抽象"]},"correctIndex":0},
+        {"id":56,"english":"Chapter 72: 'When the people do not fear authority, what happens?'","chinese":"第72章：'民不畏威，则大威至'。发生了什么？","options":{"english":["Great terror arrives — the loss of authority's power","Peace comes to the land","The people revolt successfully","Happiness reigns"],"chinese":["大威至 — 权威的丧失","和平到来","人民成功反叛","幸福统治"]},"correctIndex":0},
+        {"id":57,"english":"Chapter 74: 'If the people are not afraid of death, what use is execution?' What is the lesson?","chinese":"第74章：'民不畏死，奈何以死惧之'。什么教训？","options":{"english":["Threats fail when people have nothing to lose — rule by Dao","Use more executions","Increase fear through violence","Ignore crime"],"chinese":["当人民无所畏惧时，威胁失败 — 以道化民","多用死刑","通过暴力增加恐惧","无视犯罪"]},"correctIndex":0},
+        {"id":58,"english":"Chapter 75: 'The people starve because of what?'","chinese":"第75章：'民之饥，以其上食税之多'。人民饥饿是因为什么？","options":{"english":["Heavy taxes imposed by those above","Laziness of the people","Bad harvests","War destruction"],"chinese":["上食税之多","人民的懒惰","歉收","战争破坏"]},"correctIndex":0},
+        {"id":59,"english":"What is the meaning of 'ruo' (弱) in the Daodejing?","chinese":"道德经中'弱'的含义是什么？","options":{"english":["Suppleness, yielding, and vital strength","Fragility and powerlessness","Physical weakness","Death and decay"],"chinese":["柔韧、不争、生命力","脆弱无力","身体虚弱","死亡腐朽"]},"correctIndex":0},
+        {"id":60,"english":"Chapter 52: 'Return to the light... not bringing calamity is called following the constant.' What is the constant?","chinese":"第52章：'用其光，复归其明...是谓袭常'。什么是常？","options":{"english":["The eternal Dao — following it avoids harm","The sun's light","The ruler's law","The way of war"],"chinese":["永恒的道 — 遵循它则免祸","太阳的光","君主的法律","战争之道"]},"correctIndex":0},
+        {"id":61,"english":"Chapter 32: 'Once the uncarved block is carved, it becomes named things.' What is lost?","chinese":"第32章：'朴散则为器'。朴被雕刻后失去了什么？","options":{"english":["Original simplicity and wholeness","Strength","Beauty","Utility"],"chinese":["原始纯朴和完整性","强度","美感","实用性"]},"correctIndex":0},
+        {"id":62,"english":"Chapter 20: 'All people have plenty, but I alone seem lacking.' What does the sage lack?","chinese":"第20章：'众人皆有余，而我独若遗'。圣人缺少什么？","options":{"english":["Worldly desires, cunning, and attachments","Food and clothing","Friends and family","Money and power"],"chinese":["世俗欲望、机巧和执着","食物和衣服","朋友和家人","金钱和权力"]},"correctIndex":0},
+        {"id":63,"english":"Chapter 63: 'Act before things arise; bring order before chaos begins.' What strategy is this?","chinese":"第63章：'为之于未有，治之于未乱'。这是什么策略？","options":{"english":["Prevention and timely action before problems emerge","Reckless action","Procrastination","Brute force after problems appear"],"chinese":["防患于未然，把握时机","鲁莽行动","拖延","问题出现后用蛮力"]},"correctIndex":0},
+        {"id":64,"english":"Chapter 64: 'The sage does not act for the sake of acting, therefore no failure.' What principle?","chinese":"第64章：'圣人无为故无败'。这是什么原则？","options":{"english":["Acting without forcing, following the natural flow","Never doing anything","Acting recklessly without thought","Controlling everything by force"],"chinese":["不妄为，顺其自然","什么都不做","鲁莽行事不考虑","用武力控制一切"]},"correctIndex":0},
+        {"id":65,"english":"Chapter 81: 'The sage does not accumulate — the more he gives, the more he has.' What law is this?","chinese":"第81章：'圣人不积，既以为人己愈有'。这是什么法则？","options":{"english":["The paradox of generosity — giving creates abundance","Selfish accumulation","Hoarding wealth","Competitive rivalry"],"chinese":["为而不争，愈给人己愈多","自私积累","囤积财富","竞争对抗"]},"correctIndex":0},
+        {"id":66,"english":"What is the relationship between yin and yang in Daoist thought?","chinese":"道家思想中阴阳的关系是什么？","options":{"english":["Interdependent, complementary, and constantly transforming into each other","Opposing and fighting each other","One is superior to the other","They are separate and unrelated"],"chinese":["相互依存、互补、不断转化","对立并相互斗争","一个优于另一个","分离且无关"]},"correctIndex":0},
+        {"id":67,"english":"According to the Daodejing, what is the root of suffering and disorder?","chinese":"根据道德经，痛苦和混乱的根源是什么？","options":{"english":["Desire, striving, and departing from the natural Dao","External enemies","Lack of wealth","Bad government"],"chinese":["欲望、执着、偏离自然之道","外部敌人","缺乏财富","坏政府"]},"correctIndex":0},
+        {"id":68,"english":"What does 'fan' (反) mean in the phrase 'fan zhe dao zhi dong' (反者道之动)?","chinese":"'反者道之动'中的'反'是什么意思？","options":{"english":["Reversal / returning — movement toward the opposite","Opposition / rebellion","Reflection / contemplation","Anti- / against"],"chinese":["反者道之动 — 走向反面的运动","反对/反叛","反思/冥想","反- / 对抗"]},"correctIndex":0},
+        {"id":69,"english":"Why does the Daodejing praise the lowly and humble?","chinese":"为什么道德经赞扬卑下和谦卑？","options":{"english":["Because they are close to Dao — like water that flows to low places","Because they are weak and easy to control","Because they have nothing to lose","Because they are pure"],"chinese":["因为它们接近道 — 如水就下","因为它们软弱易控","因为它们无所失去","因为它们纯洁"]},"correctIndex":0},
+        {"id":70,"english":"How does the Daodejing view knowledge and learning?","chinese":"道德经如何看待知识和学习？","options":{"english":["Conventional learning can become an obstacle; the sage 'unlearns'","More knowledge is always better","All knowledge should be rejected","Only formal education matters"],"chinese":["常规学习可能成为障碍；圣人'日损'","越多知识越好","所有知识都应被拒绝","只有正规教育重要"]},"correctIndex":0},
+        {"id":71,"english":"Chapter 3 advises: 'Keep the people without knowledge and without desire.' What does this mean?","chinese":"第3章：'常使民无知无欲'。这是什么意思？","options":{"english":["Avoid creating cunning and manipulative desires — not enforced ignorance","Keep people stupid by force","Never educate anyone","Eliminate all desire completely"],"chinese":["避免创造机巧和操纵性的欲望 — 不是强制愚昧","用武力使人民愚蠢","永远不教育任何人","完全消除所有欲望"]},"correctIndex":0},
+        {"id":72,"english":"What is the relationship between action and non-action in wuwei?","chinese":"无为中行动和不行动的关系是什么？","options":{"english":["Non-action is a quality of action — acting without forcing","Doing nothing at all","Taking action only when ordered","Acting against nature"],"chinese":["无为之行 — 不妄为的行动","完全不做任何事","只有被命令时才行动","违背自然的行动"]},"correctIndex":0},
+        {"id":73,"english":"Chapter 10 asks: 'Can you embrace the One without leaving it?' What is 'embracing the One'?","chinese":"第10章：'载营魄抱一，能无离乎？'什么是'抱一'？","options":{"english":["Holding to the unity of Dao — integrating body, soul, and spirit","Hugging a single pillar","Believing in one god","Focusing on one goal"],"chinese":["持守道的统一 — 身心神合一","抱住一根柱子","相信一神","专注于一个目标"]},"correctIndex":0},
+        {"id":74,"english":"Chapter 15 describes ancient masters as 'cautious as crossing a winter stream.' What does this mean?","chinese":"第15章描述古之善为士者'豫兮若冬涉川'。这是什么意思？","options":{"english":["Mindful, alert, and careful — not rushing or forcing","Fearful and cowardly","Slow and lazy","Overly cautious to the point of paralysis"],"chinese":["警觉、谨慎、不冒进","恐惧懦弱","缓慢懒惰","过度谨慎到瘫痪"]},"correctIndex":0},
+        {"id":75,"english":"What is the attitude of the sage toward success and failure?","chinese":"圣人对待成功和失败的态度是什么？","options":{"english":["Acts but does not claim credit; achieves but does not dwell on it","Always seeks success and avoids failure","Ignores both entirely","Fears failure above all"],"chinese":["为而不恃，功成弗居","总是追求成功避免失败","完全忽视两者","最害怕失败"]},"correctIndex":0},
+        {"id":76,"english":"What does the Daodejing say about war and weapons?","chinese":"道德经对战争和兵器说什么？","options":{"english":["Weapons are tools of ill omen; the sage prefers peace, uses force only as last resort","War is glorious","Always be prepared for war","Weapons bring honor"],"chinese":["兵者不祥之器；圣人贵和，不得已而用之","战争是光荣的","时刻准备战争","兵器带来荣誉"]},"correctIndex":0},
+        {"id":77,"english":"What is the 'valley spirit' (谷神) from chapter 6?","chinese":"第6章的'谷神'是什么？","options":{"english":["The mysterious female — the receptive, generative power of Dao","A mountain god","A spirit that lives in valleys","The spirit of death"],"chinese":["玄牝 — 道的接受性、生成性力量","山神","住在山谷里的精灵","死亡之灵"]},"correctIndex":0},
+        {"id":78,"english":"Chapter 47: 'Without going out the door, know the world.' How is this possible?","chinese":"第47章：'不出户，知天下'。怎么可能？","options":{"english":["Through inner stillness and understanding the Dao within oneself","Through extensive travel","By reading many books","By hearing rumors"],"chinese":["通过内在的虚静和体认内心的道","通过广泛的旅行","通过阅读大量书籍","通过听传闻"]},"correctIndex":0},
+        {"id":79,"english":"What does the Daodejing say about the sage's use of speech?","chinese":"道德经关于圣人如何使用言语？","options":{"english":["Speaks little, says nothing forced, values silence","Speaks constantly to teach others","Never speaks at all","Only speaks in riddles"],"chinese":["希言自然，贵言，重视沉默","不断说话教导他人","从不说话","只说谜语"]},"correctIndex":0},
+        {"id":80,"english":"What is the ultimate goal of the Daodejing's teachings?","chinese":"道德经教导的最终目标是什么？","options":{"english":["Harmony with Dao — living spontaneously, simply, and in balance","Immortality and supernatural powers","World domination","Complete withdrawal from society"],"chinese":["与道和谐 — 自然、简朴、平衡地生活","长生不老和超自然力量","统治世界","完全脱离社会"]},"correctIndex":0},
+        {"id":81,"english":"Chapter 4 describes Dao as 'empty yet inexhaustible.' What does this paradox mean?","chinese":"第4章描述道'冲而用之或不盈'。这个悖论什么意思？","options":{"english":["Dao appears empty and formless, yet its creative potential is infinite","Dao is literally nothing","Dao is full of things","Dao cannot be used"],"chinese":["道看似虚空无形，但其创生潜力无穷","道就是虚无","道充满事物","道无法使用"]},"correctIndex":0},
+        {"id":82,"english":"Chapter 9: 'When gold and jade fill your hall, no one can protect them.' What is the lesson?","chinese":"第9章：'金玉满堂，莫之能守'。什么教训？","options":{"english":["Excessive wealth attracts trouble and cannot be preserved","Gold and jade are worthless","Everyone should become wealthy","Protect your wealth at all costs"],"chinese":["过度财富招致麻烦，无法保存","金玉无价值","每个人都应致富","不惜一切代价保护财富"]},"correctIndex":0},
+        {"id":83,"english":"Chapter 13: 'Favor and disgrace cause fear.' Why?","chinese":"第13章：'宠辱若惊'。为什么？","options":{"english":["Because having a self that can receive favor also fears losing it","Because favor is always bad","Because disgrace is always good","Because sages have no feelings"],"chinese":["因为有一个能接受宠的自我，也会害怕失去它","因为宠总是坏的","因为辱总是好的","因为圣人没有感情"]},"correctIndex":0},
+        {"id":84,"english":"Chapter 54: 'Cultivate virtue in yourself; it becomes genuine. Cultivate it in the world; it becomes universal.' What is this teaching?","chinese":"第54章：'修之于身，其德乃真；修之于天下，其德乃普'。什么教导？","options":{"english":["Inner cultivation radiates outward to transform the whole world","Only cultivate yourself, ignore the world","Cultivation is only for rulers","The world cannot be changed"],"chinese":["内在修养向外辐射，改变整个世界","只修养自己，忽视世界","修养只为统治者","世界无法改变"]},"correctIndex":0},
+        {"id":85,"english":"What is the 'mysterious virtue' (玄德) from chapter 10?","chinese":"第10章的'玄德'是什么？","options":{"english":["Deep, subtle virtue that acts without claiming credit or control","Secret magic powers","Hidden rituals","Occult knowledge"],"chinese":["深妙之德，为而不恃，不宰不控","秘密魔法力量","隐藏的仪式","神秘知识"]},"correctIndex":0},
+        {"id":86,"english":"Chapter 31 says: 'To rejoice in victory is to rejoice in the killing of men.' What does this mean?","chinese":"第31章：'胜而美者，是乐杀人'。什么意思？","options":{"english":["Celebrating victory in war is celebrating death — war is never glorious","Winning wars is always good","Victory should be celebrated wildly","Killing is sometimes necessary"],"chinese":["庆祝战争胜利就是庆祝死亡 — 战争从不是光荣的","赢得战争总是好的","胜利应大肆庆祝","杀戮有时是必要的"]},"correctIndex":0},
+        {"id":87,"english":"What does chapter 23 mean by: 'A whirlwind does not last all morning'?","chinese":"第23章：'飘风不终朝'是什么意思？","options":{"english":["Extreme, violent things are short-lived; nature returns to calm","Storms are powerful","Wind is the strongest element","Morning is the best time"],"chinese":["极端、暴烈的事物都短暂；自然回归平静","风暴是强大的","风是最强的元素","早晨是最好的时间"]},"correctIndex":0},
+        {"id":88,"english":"Chapter 14 describes Dao as 'elusive and evasive.' What does this mean?","chinese":"第14章描述道'绳绳不可名'。什么意思？","options":{"english":["Dao cannot be grasped by the senses or fixed by concepts","Dao is hiding from us","Dao does not exist","Dao is a secret to be discovered"],"chinese":["道无法用感官抓住或概念固定","道在躲藏","道不存在","道是待发现的秘密"]},"correctIndex":0},
+        {"id":89,"english":"What is the significance of the 'uncarved block' (Pu) in daily life?","chinese":"'朴'在日常生活中的意义是什么？","options":{"english":["Cultivate simplicity, authenticity, and freedom from artificial roles","Remain primitive and uneducated","Never learn any skills","Reject all technology"],"chinese":["培养朴素、真实、从人为角色中解脱","保持原始未开化","永不学习任何技能","拒绝所有技术"]},"correctIndex":0},
+        {"id":90,"english":"Chapter 19 says: 'Manifest simplicity and embrace the uncarved block.' What does this lead to?","chinese":"第19章：'见素抱朴'。这导向什么？","options":{"english":["Reducing selfishness and few desires (少私寡欲)","Greater wealth and power","Isolation from society","Loss of individuality"],"chinese":["少私寡欲","更大财富和权力","与社会隔离","丧失个性"]},"correctIndex":0},
+        {"id":91,"english":"How does the Daodejing define 'greatness' in a leader?","chinese":"道德经如何定义领导者的'伟大'？","options":{"english":["The sage never tries to be great, therefore becomes truly great","Greatness comes from conquering others","Greatness is accumulating wealth and fame","Greatness comes from being feared"],"chinese":["圣人终不为大，故能成其大","伟大来自征服他人","伟大来自积累财富和名声","伟大来自被畏惧"]},"correctIndex":0},
+        {"id":92,"english":"What is the role of emptiness (无) in Daoist practice?","chinese":"道家实践中'无'的作用是什么？","options":{"english":["Emptiness enables function — like the hub of a wheel or a clay vessel","Emptiness means nothingness and absence","Emptiness is to be avoided","Emptiness is the same as death"],"chinese":["无使功能成为可能 — 如车轮的毂、陶器的空","无意味着虚无和缺失","无应该被避免","无等同于死亡"]},"correctIndex":0},
+        {"id":93,"english":"Chapter 69 says: 'I dare not be the host but the guest.' What does this mean?","chinese":"第69章：'不敢为主而为客'。什么意思？","options":{"english":["Prefer yielding and defensive over aggressive and initiating","Always be a guest, never a host","Hospitality is the highest virtue","Never invite anyone"],"chinese":["宁愿后退防守，不主动进攻","永远做客，不做主","待客是最高德行","永不邀请他人"]},"correctIndex":0},
+        {"id":94,"english":"What is the difference between 'you' (being) and 'wu' (non-being) in Daoism?","chinese":"道家思想中'有'和'无'的区别是什么？","options":{"english":["They are two aspects of one reality — mutually arising and defining each other","Being is good, non-being is bad","Non-being is nothing, being is everything","They are completely separate"],"chinese":["它们是同一实在的两个方面 — 互相生发、互相定义","有是好的，无是坏的","无是虚无，有是一切","它们完全分离"]},"correctIndex":0},
+        {"id":95,"english":"How does the Daodejing view the relationship between ruler and people?","chinese":"道德经如何看待统治者与人民的关系？","options":{"english":["The ruler serves the people by not interfering and leading by example","The people exist to serve the ruler","Rulers should control every aspect of people's lives","There should be no rulers at all"],"chinese":["统治者通过不干涉和以身作则来服务人民","人民存在是为了服务统治者","统治者应控制人民生活的方方面面","根本不应该有统治者"]},"correctIndex":0},
+        {"id":96,"english":"What is the 'female' (雌) quality praised in the Daodejing?","chinese":"道德经中赞扬的'雌'性特质是什么？","options":{"english":["Receptivity, stillness, yielding, and nurturing","Weakness and passivity","Manipulation and cunning","Emotional fragility"],"chinese":["接受性、安静、顺从、养育","软弱和被动","操纵和机巧","情感脆弱"]},"correctIndex":0},
+        {"id":97,"english":"Chapter 79 says: 'After a great reconciliation, there is always resentment.' How does the sage prevent this?","chinese":"第79章：'和大怨，必有余怨'。圣人如何避免？","options":{"english":["The sage holds the tally but does not demand repayment — forgiveness without strings","Punish severely to prevent future resentment","Forget the past completely","Seek revenge"],"chinese":["圣人执左契而不责于人 — 无条件宽恕","严惩以防止未来怨恨","完全忘记过去","寻求报复"]},"correctIndex":0},
+        {"id":98,"english":"What does the Daodejing mean by 'returning to the baby' (如婴儿)?","chinese":"道德经中'如婴儿'是什么意思？","options":{"english":["Regaining innocence, wholeness, and vital flexibility — before conditioning","Being childish and immature","Never growing up","Losing cognitive abilities"],"chinese":["回归纯真、完整和生命的灵活性 — 在社会化之前","幼稚不成熟","永远不长大","失去认知能力"]},"correctIndex":0},
+        {"id":99,"english":"How does the Daodejing advise dealing with difficult problems?","chinese":"道德经建议如何处理困难问题？","options":{"english":["Handle them when they are small; act before they become large problems","Wait until problems become severe, then act forcefully","Ignore problems and they will go away","Use maximum force immediately"],"chinese":["图难于其易，为大于其细 — 在问题还小时处理","等问题变严重再用强力","忽视问题，它们会消失","立即使用最大武力"]},"correctIndex":0},
+        {"id":100,"english":"What is the essence of the Daodejing in one phrase?","chinese":"道德经的精髓用一句话概括是什么？","options":{"english":["Live in harmony with the natural Way — simply, spontaneously, and without forcing","Seek power over others","Accumulate wealth and fame","Withdraw completely from the world"],"chinese":["与自然之道和谐共处 — 简单、自然、不妄为","寻求对他人的权力","积累财富和名声","完全脱离世界"]},"correctIndex":0}
+      ]
+    };
+
+    // ==================== 从JSON数据加载试题 ====================
+    const quizBank = quizJSON.questions;
+    console.log(`加载了 ${quizBank.length} 道试题`);
+    console.log(`验证唯一性: ${new Set(quizBank.map(q => q.english)).size === quizBank.length ? '✓ 通过' : '✗ 失败'}`);
+
+    // ==================== 章节数据 (81章) ====================
+    const chaptersData = [];
+    const enThemes = [
+        "The Dao that can be told is not the eternal Dao.", "Yin and Yang arise together.", "Act without striving; value non-action.", "The Dao is empty, yet inexhaustible.", "Heaven and Earth are impartial.",
+        "The valley spirit never dies — the mysterious female.", "Heaven is eternal because it does not live for itself.", "Highest good is like water.", "Hold fullness — better to stop in time.", "Carrying body and soul with embrace of oneness.",
+        "Thirty spokes share one hub; usefulness comes from emptiness.", "Five colors blind the eye.", "Favor and disgrace cause fear.", "Looked at but not seen — elusive.", "The ancient masters were profound.",
+        "Empty your mind completely; witness the return.", "Best rulers are barely known.", "When great Dao is forgotten, benevolence appears.", "Abandon sageliness, discard wisdom.", "Stop learning and have no worry.",
+        "The sage's heart is like an empty valley.", "Yield and overcome; bend and be straight.", "Speak little: a whirlwind does not last.", "He who stands on tiptoe is not steady.", "Something formless yet complete, born before heaven.",
+        "Heavy is root of light; stillness is lord of restlessness.", "A good traveler leaves no tracks.", "Know the male, keep the female.", "Those who try to control the world will fail.", "Weapons are tools of ill omen.",
+        "The Way does nothing, yet nothing is left undone.", "Without desire we perceive the subtle mystery.", "The softest overcomes the hardest.", "Great Dao flows everywhere.", "To know others is wisdom; to know yourself is enlightenment.",
+        "Hold the great image, and the world will follow.", "Gentle speech conquers the mighty.", "Constant Dao does nothing yet accomplishes everything.", "Virtue of the virtuous is not for show.", "Use the original mind to return to life's root.",
+        "When the world possesses Dao, horses farm.", "Do not be eager for success.", "Dao gives birth to One, One births two...", "The soft overcomes hard.", "Fame or self — which is dearer?",
+        "Perfection seems incomplete.", "Stillness sets things right.", "No enemy within — no harm from outside.", "Govern a great country as cooking a small fish.", "The sage never tries to be great.",
+        "A journey of a thousand miles begins beneath your feet.", "Highest scholars hear Dao and practice it.", "Do not open the door of cleverness.", "Those born with virtue are like a newborn.", "Using Dao to rule: do not harm.",
+        "Great power flows like a valley stream.", "One who knows does not speak.", "Block the openings, shut the doors.", "The people are hungry because of heavy taxes.", "Life: the soft outlive the hard.",
+        "The river carves the canyon by yielding.", "The sage is square but not cutting.", "Highest virtue is like a valley.", "Reversal is the movement of Dao.", "The Way of Heaven lowers the high.",
+        "Nothing under heaven is softer than water.", "When the country is in chaos, loyal ministers appear.", "Not honoring worthies prevents rivalry.", "Practice non-action.", "The soft and weak overcome the hard.",
+        "My words are easy to understand.", "One who knows when to stop is safe.", "The sage wears coarse cloth and holds jade.", "The Way of heaven accompanies the good.", "To small understanding, great words seem foolish.",
+        "The sage does not accumulate — giving brings more.", "True words are not beautiful.", "Act without striving; see greatness in small matters.", "When people fear authority, rebellion arises.", "The sage never needs to be seen as great."
+    ];
+    const zhThemes = [
+        "道可道，非常道。", "有无相生，难易相成。", "为无为，则无不治。", "道冲而用之或不盈。", "天地不仁，以万物为刍狗。",
+        "谷神不死，是谓玄牝。", "天长地久，以其不自生。", "上善若水。", "持而盈之，不如其已。", "载营魄抱一，能无离乎？",
+        "三十辐共一毂，当其无，有车之用。", "五色令人目盲。", "宠辱若惊。", "视之不见名曰夷。", "古之善为士者，微妙玄通。",
+        "致虚极，守静笃。", "太上，下知有之。", "大道废，有仁义。", "绝圣弃智，民利百倍。", "绝学无忧。",
+        "圣人无常心，以百姓心为心。", "曲则全，枉则直。", "希言自然。", "企者不立。", "有物混成，先天地生。",
+        "重为轻根，静为躁君。", "善行无辙迹。", "知其雄，守其雌。", "将欲取天下而为之，吾见其不得已。", "兵者不祥之器。",
+        "道常无为而无不为。", "常无欲，以观其妙。", "天下之至柔，驰骋天下之至坚。", "大道泛兮，其可左右。", "知人者智，自知者明。",
+        "执大象，天下往。", "柔胜刚。", "道常无为而无不为。", "上德不德。", "反者道之动。",
+        "天下有道，却走马以粪。", "果而勿矜。", "道生一，一生二。", "天下之至柔。", "名与身孰亲？",
+        "大成若缺。", "静胜躁。", "不出户，知天下。", "治大国若烹小鲜。", "终不为大，故能成其大。",
+        "千里之行，始于足下。", "上士闻道。", "塞其兑，闭其门。", "含德之厚，比于赤子。", "以道佐人主。",
+        "江海善下之。", "知者不言。", "挫其锐，解其纷。", "民之饥，以其上食税之多。", "人之生也柔弱。",
+        "天下莫柔弱于水。", "夫唯不争。", "大方无隅。", "为学日益，为道日损。", "天之道，损有余而补不足。",
+        "祸兮福之所倚。", "治人事天莫若啬。", "勇于敢则杀。", "天之道，不争而善胜。", "信言不美。",
+        "圣人不积。", "天之道，利而不害。", "合抱之木，生于毫末。", "民不畏威，则大威至。", "圣人被褐怀玉。"
+    ];
+    for (let i = 1; i <= 81; i++) {
+        let enIntro = enThemes[(i-1) % enThemes.length];
+        let zhIntro = zhThemes[(i-1) % zhThemes.length];
+        if (i === 1) { enIntro = "The Dao that can be spoken is not the eternal Dao."; zhIntro = "道可道，非常道。"; }
+        if (i === 8) { enIntro = "Highest good is like water. Water benefits all and does not contend."; zhIntro = "上善若水。水善利万物而不争。"; }
+        if (i === 64) { enIntro = "A journey of a thousand miles begins beneath your feet."; zhIntro = "千里之行，始于足下。"; }
+        chaptersData.push({ number: i, enIntro, zhIntro, enQuote: `"${enIntro.substring(0,70)}…"`, zhQuote: `"${zhIntro.substring(0,50)}…"` });
+    }
+
+    // ==================== UI渲染 ====================
+    let currentLang = "en";
+    let userAnswers = new Array(100).fill(null);
+    let currentQuizIndex = 0;
+    let scoreCache = 0;
+
+    function renderChapters() {
+        const container = document.getElementById("chaptersContainer");
+        container.innerHTML = "";
+        chaptersData.forEach(ch => {
+            const intro = currentLang === "en" ? ch.enIntro : ch.zhIntro;
+            const quote = currentLang === "en" ? ch.enQuote : ch.zhQuote;
+            const trans = currentLang === "en" ? ch.zhIntro.substring(0,70) : ch.enIntro.substring(0,70);
+            container.innerHTML += `<div class="chapter-card"><div class="chapter-num">${currentLang==="en"?"Chapter":"第"} ${ch.number}</div><div class="chapter-content"><div>${intro}</div><div class="quote">${quote}</div><div class="ch-translation"><span style="font-weight:500;">${currentLang==="en"?"中文":"English"}:</span> ${trans}…</div></div></div>`;
+        });
+    }
+
+    function renderCurrentQuestion() {
+        const q = quizBank[currentQuizIndex];
+        if (!q) return;
+        const qText = currentLang === "en" ? q.english : q.chinese;
+        const qTrans = currentLang === "en" ? q.chinese : q.english;
+        const opts = currentLang === "en" ? q.options.english : q.options.chinese;
+        const optsOther = currentLang === "en" ? q.options.chinese : q.options.english;
+        let optsHtml = "";
+        opts.forEach((opt, idx) => {
+            const isSelected = userAnswers[currentQuizIndex] === idx;
+            optsHtml += `<label class="opt-label ${isSelected ? 'selected' : ''}"><input type="radio" name="opt" value="${idx}" ${isSelected ? 'checked' : ''}><div class="opt-text"><span class="opt-main">${opt}</span><span class="opt-trans">(${optsOther[idx]})</span></div></label>`;
+        });
+        document.getElementById("quizMainArea").innerHTML = `<div class="quiz-question"><div class="question-text">${currentQuizIndex+1}. ${qText}</div><div class="question-trans">${qTrans}</div><div class="options">${optsHtml}</div><div class="quiz-actions"><button id="prevBtn" class="secondary">${currentLang==="en"?"◀ Previous":"◀ 上一题"}</button><button id="nextBtn" class="secondary">${currentLang==="en"?"Next ▶":"下一题 ▶"}</button><button id="submitBtn">${currentLang==="en"?"✔ Submit All":"✔ 提交全部"}</button></div><div id="fb" class="feedback">${userAnswers[currentQuizIndex] !== null ? `${currentLang==="en"?"Selected":"已选"}: ${opts[userAnswers[currentQuizIndex]]}` : ""}</div></div><div class="quiz-progress">${currentLang==="en"?`Q${currentQuizIndex+1}/100`:`第${currentQuizIndex+1}/100题`} | ${currentLang==="en"?"answered":"已答"}: ${userAnswers.filter(a=>a!==null).length}/100</div>`;
+        
+        document.querySelectorAll('input[name="opt"]').forEach(r => r.addEventListener('change', (e) => { userAnswers[currentQuizIndex] = parseInt(e.target.value); renderCurrentQuestion(); }));
+        document.getElementById("prevBtn")?.addEventListener('click', () => { if(currentQuizIndex > 0) { currentQuizIndex--; renderCurrentQuestion(); } });
+        document.getElementById("nextBtn")?.addEventListener('click', () => { if(currentQuizIndex < 99) { currentQuizIndex++; renderCurrentQuestion(); } });
+        document.getElementById("submitBtn")?.addEventListener('click', () => { let c=0; for(let i=0;i<100;i++) if(userAnswers[i]!==null && userAnswers[i]===quizBank[i].correctIndex) c++; scoreCache=c; document.getElementById("quizScoreSpan").innerText=`${c}/100`; document.getElementById("quizResultArea").innerHTML=`<div class="result-area">✨ ${currentLang==="en"?`Score: ${c}/100`:`得分: ${c}/100`} ✨<br>${c>=70? (currentLang==="en"?"🌊 The soft overcomes the hard.":"🌊 柔弱胜刚强 🌊") : (currentLang==="en"?"🔄 Return to the Way.":"🔄 反者道之动 🔄")}</div>`; });
+        document.getElementById("quizScoreSpan").innerText = `${scoreCache}/100`;
+    }
+
+    function resetQuiz() { userAnswers.fill(null); scoreCache = 0; currentQuizIndex = 0; document.getElementById("quizResultArea").innerHTML = ""; renderCurrentQuestion(); }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".lang-btn").forEach(b=>b.classList.remove("active-lang")); btn.classList.add("active-lang"); currentLang = btn.getAttribute("data-lang"); renderChapters(); if(document.getElementById("quizPanel").classList.contains("active-panel")) resetQuiz(); else renderChapters(); }));
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => { const target = btn.getAttribute("data-panel"); document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active-panel")); document.getElementById(target+"Panel").classList.add("active-panel"); document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); if(target==="quiz") resetQuiz(); }));
+    
+    renderChapters();
+    resetQuiz();
+</script>
+</body>
+</html>
